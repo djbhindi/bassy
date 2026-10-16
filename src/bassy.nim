@@ -4250,6 +4250,10 @@ proc invalidateArrays*(runtime: Runtime) =
 
 proc collectBuffers*(runtime: Runtime) =
   ## Reclaims buffers unreachable from VM values between native calls.
+  # With no live buffer there is nothing to reclaim, and marking would
+  # walk every value in memory on every host call.
+  if not runtime.buffers.anyLive:
+    return
   runtime.buffers.mark(runtime.globals)
   runtime.buffers.mark(runtime.memory)
   runtime.buffers.mark(runtime.registers)

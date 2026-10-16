@@ -155,6 +155,12 @@ proc putBlob*(storage: var BufferStorage, value: Value,
   storage.slots[slot].binding = binding
   storage.used += next - previous
 
+proc anyLive*(storage: BufferStorage): bool =
+  ## Tells whether any buffer is live, so a collection has work to do.
+  for slot in storage.slots:
+    if slot.owner != 0:
+      return true
+
 proc mark*(storage: var BufferStorage, values: openArray[Value]) =
   ## Marks roots without following opaque bytes or numeric array elements.
   for value in values:
